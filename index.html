@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Wire — The Blockade | Grade 11 History</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --bg:#111820;--card:#1A2230;--border:#283040;--border2:#384050;
+  --dim:#5878A0;--mid:#7898C0;--light:#A0B8D8;--bright:#C8D8F0;--white:#F0F4FA;
+  --red:#E05848;--red-bg:rgba(224,88,72,.08);
+  --green:#38D070;--green-bg:rgba(56,208,112,.08);
+  --orange:#F09040;--orange-bg:rgba(240,144,64,.08);
+  --blue:#4888E8;--blue-bg:rgba(72,136,232,.08);
+  --acc:#F09040;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{min-height:100vh;background:var(--bg);color:var(--light);font-family:'Source Sans 3',sans-serif;line-height:1.7;overflow-x:hidden;}
+.c{max-width:640px;margin:0 auto;padding:1rem;}
+
+/* HUD */
+.hud{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(17,24,32,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:.5rem 1rem;}
+.hud-inner{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;}
+.hud-rank{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);}
+.hud-xp-wrap{width:100px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-left:.6rem;}
+.hud-xp-bar{height:100%;background:var(--acc);border-radius:2px;transition:width .5s ease;}
+.hud-right{display:flex;align-items:center;gap:.8rem;}
+.hud-streak{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--dim);}.hud-streak.hot{color:var(--orange);}.hud-streak.fire{color:var(--red);}
+.hud-xp{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--dim);}
+.xp-pop{position:fixed;top:40%;left:50%;transform:translate(-50%,0);font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:600;color:var(--green);pointer-events:none;z-index:200;animation:xpUp 1s ease-out forwards;}
+@keyframes xpUp{0%{opacity:1;transform:translate(-50%,0) scale(.8);}60%{opacity:1;transform:translate(-50%,-30px) scale(1.1);}100%{opacity:0;transform:translate(-50%,-50px) scale(.9);}}
+.lvl-up{position:fixed;inset:0;background:rgba(17,24,32,.95);display:flex;align-items:center;justify-content:center;z-index:300;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* Progress */
+.prog{display:flex;gap:.25rem;margin-bottom:1rem;padding-top:2rem;}
+.prog-dot{flex:1;height:3px;background:var(--border);border-radius:2px;}.prog-dot.done{background:var(--green);}.prog-dot.active{background:var(--acc);}.prog-dot.up{background:var(--border);}
+
+.sec-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);margin-bottom:.6rem;}
+.warn-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--red);margin-bottom:.6rem;}
+
+/* Card */
+.card{background:var(--card);border:1px solid var(--border);padding:1.3rem 1.4rem;margin-bottom:1rem;}
+.card p{font-size:1.15rem;line-height:1.8;color:var(--light);}.card p+p{margin-top:.7rem;}
+.card strong{color:var(--white);font-weight:600;}
+
+/* Source box */
+.source{background:var(--card);border:1px solid var(--border);padding:1.3rem;margin:1rem 0;}
+
+/* Stat counter */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0;}
+.stat{background:var(--card);border:1px solid var(--border);padding:.8rem .5rem;text-align:center;}
+.stat-num{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(1.5rem,4vw,2rem);color:var(--acc);line-height:1;}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-top:.3rem;}
+
+/* Map zone — simplified Berlin diagram */
+.berlin-map{background:var(--card);border:1px solid var(--border);padding:1.2rem;margin:1rem 0;}
+.map-title{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-bottom:.8rem;text-align:center;}
+.map-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid var(--border);overflow:hidden;aspect-ratio:16/10;}
+.map-zone{padding:.8rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;}
+.map-zone.west{background:rgba(72,136,232,.08);border-right:1px dashed var(--blue);}
+.map-zone.east{background:rgba(224,88,72,.06);}
+.map-zone-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.2rem;}
+.map-zone.west .map-zone-label{color:var(--blue);}
+.map-zone.east .map-zone-label{color:var(--red);}
+.map-zone-name{font-family:'DM Serif Display',Georgia,serif;font-size:1rem;color:var(--white);}
+.map-zone-sub{font-size:.75rem;color:var(--dim);margin-top:.2rem;}
+.map-berlin{margin-top:.5rem;display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid var(--acc);overflow:hidden;}
+.map-berlin-zone{padding:.6rem;text-align:center;}
+.map-berlin-zone.bwest{background:rgba(72,136,232,.12);}
+.map-berlin-zone.beast{background:rgba(224,88,72,.1);}
+.map-berlin-label{font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;}
+.map-berlin-zone.bwest .map-berlin-label{color:var(--blue);}
+.map-berlin-zone.beast .map-berlin-label{color:var(--red);}
+.map-note{font-size:.82rem;color:var(--dim);text-align:center;margin-top:.6rem;font-style:italic;}
+
+/* Progressive reveal */
+.reveal-step{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--acc);padding:1rem 1.2rem;margin-bottom:.5rem;opacity:0;transform:translateY(8px);transition:all .4s ease;}
+.reveal-step.vis{opacity:1;transform:translateY(0);}
+.reveal-step p{font-size:1.05rem;line-height:1.8;color:var(--light);}
+.reveal-step strong{color:var(--white);}
+
+/* Decision */
+.decision{background:var(--card);border:2px solid var(--acc);padding:1.4rem;margin:1rem 0;}
+.decision-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--acc);margin-bottom:.5rem;}
+.decision-scenario{font-family:'DM Serif Display',Georgia,serif;font-size:1.15rem;color:var(--white);line-height:1.6;margin-bottom:1rem;}
+.decision-opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);color:var(--light);padding:.9rem 1rem;margin-bottom:.5rem;font-size:1rem;line-height:1.5;cursor:pointer;transition:all .2s;}
+.decision-opt:hover:not(.lk){border-color:var(--acc);color:var(--white);background:var(--orange-bg);}
+.decision-opt.sel{border-color:var(--acc);background:var(--orange-bg);color:var(--white);}
+.decision-opt.lk{cursor:default;opacity:.8;}
+.decision-opt.actual{border-color:var(--green);background:var(--green-bg);color:var(--white);font-weight:600;}
+.decision-opt.actual::after{content:' ← WHAT ACTUALLY HAPPENED';font-family:'JetBrains Mono',monospace;font-size:.55rem;font-weight:400;color:var(--green);}
+.decision-reveal{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--green);padding:.9rem 1rem;margin-top:.8rem;font-size:1rem;line-height:1.8;color:var(--light);}
+.decision-reveal strong{color:var(--white);}
+
+/* MCQ */
+.mcq-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;padding:.2rem .5rem;margin-bottom:.6rem;}
+.mcq-badge.understand{background:var(--green-bg);color:var(--green);}
+.mcq-badge.apply{background:var(--orange-bg);color:var(--orange);}
+.mcq-badge.analyse{background:rgba(152,104,224,.1);color:#9868E0;}
+.mcq-badge.evaluate{background:var(--red-bg);color:var(--red);}
+.mcq-q{font-family:'DM Serif Display',Georgia,serif;font-size:1.1rem;color:var(--white);line-height:1.5;margin-bottom:.8rem;}
+.mcq-timer{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem;}
+.mcq-timer-bg{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.mcq-timer-bar{height:100%;border-radius:3px;transition:width .25s linear;}
+.mcq-timer-bar.ok{background:var(--green);}.mcq-timer-bar.warn{background:var(--orange);}.mcq-timer-bar.crit{background:var(--red);animation:tfl .4s ease infinite;}
+@keyframes tfl{50%{opacity:.4;}}
+.mcq-timer-num{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--mid);min-width:2rem;text-align:right;}
+.mcq-opt{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--border);color:var(--light);padding:.8rem .9rem .8rem 2.4rem;margin-bottom:.4rem;font-size:1rem;line-height:1.5;cursor:pointer;transition:all .2s;position:relative;}
+.mcq-opt::before{content:attr(data-l);position:absolute;left:.8rem;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--dim);font-weight:600;}
+.mcq-opt:hover:not(.lk){border-color:var(--acc);color:var(--white);}
+.mcq-opt.sel{border-color:var(--acc);background:var(--orange-bg);color:var(--white);}
+.mcq-opt.cr{border-color:var(--green);background:var(--green-bg);color:var(--white);}
+.mcq-opt.cr::after{content:'✓';position:absolute;right:.8rem;top:50%;transform:translateY(-50%);color:var(--green);}
+.mcq-opt.wr{border-color:var(--red);background:var(--red-bg);color:var(--dim);text-decoration:line-through;}
+.mcq-opt.lk{cursor:default;}
+.mcq-fb{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--green);padding:.9rem 1rem;margin-top:.7rem;font-size:.95rem;line-height:1.7;color:var(--light);}
+.mcq-fb.wrong{border-left-color:var(--red);}
+.mcq-fb strong{color:var(--white);}
+.mcq-tip{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--border);font-size:.82rem;color:var(--orange);font-style:italic;}
+.mcq-tip::before{content:'⚡ EXAM TIP: ';font-style:normal;font-weight:600;}
+
+/* Terms */
+.terms-label{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--mid);margin-top:1rem;margin-bottom:.4rem;}
+.terms-wrap{display:flex;flex-wrap:wrap;gap:.4rem;}
+.term-tag{background:var(--card);border:1px solid var(--border);padding:.35rem .6rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--acc);cursor:pointer;transition:all .2s;}
+.term-tag:hover{border-color:var(--acc);background:var(--orange-bg);}
+.term-tag::after{content:' ⓘ';font-size:.6rem;opacity:.5;}
+.term-def{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--acc);padding:.8rem 1rem;margin-top:.5rem;font-size:.95rem;line-height:1.7;color:var(--light);display:none;}
+.term-def.vis{display:block;animation:tIn .3s ease;}
+.term-def strong{color:var(--white);}
+@keyframes tIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+
+/* Buttons */
+.btn-p{display:inline-block;background:var(--acc);color:var(--bg);border:none;padding:.7rem 1.5rem;font-family:'Source Sans 3',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;}
+.btn-p:hover{filter:brightness(1.1);transform:translateY(-1px);}.btn-p:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn-s{display:inline-block;background:transparent;color:var(--dim);border:1px solid var(--border);padding:.6rem 1.2rem;font-size:.85rem;cursor:pointer;transition:all .2s;}
+.btn-s:hover{color:var(--white);border-color:var(--mid);}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;}
+
+.end-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0;}
+.end-sc{background:var(--card);border:1px solid var(--border);padding:.8rem .4rem;text-align:center;}
+.end-sc-num{font-family:'DM Serif Display',Georgia,serif;font-size:1.8rem;color:var(--white);}
+.end-sc-label{font-family:'JetBrains Mono',monospace;font-size:.5rem;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin-top:.2rem;}
+
+@media(max-width:500px){
+  .c{padding:.7rem;}
+  .stat-row{grid-template-columns:1fr 1fr 1fr;gap:.3rem;}
+  .stat{padding:.6rem .3rem;}
+  .stat-num{font-size:1.3rem;}
+  .stat-label{font-size:.45rem;}
+  .map-grid{aspect-ratio:auto;}
+  .map-zone{padding:.6rem;}
+  .map-zone-name{font-size:.85rem;}
+  .map-berlin-zone{padding:.5rem;}
+  .decision{padding:1rem;}
+  .decision-scenario{font-size:1rem;}
+  .decision-opt{padding:.7rem .8rem;font-size:.92rem;}
+  .mcq-opt{padding:.7rem .8rem .7rem 2.2rem;font-size:.92rem;}
+  .source{padding:1rem;}
+  .source-text{font-size:.95rem;padding-left:.8rem;}
+  .card p{font-size:1.05rem;}
+  .reveal-step p{font-size:.95rem;}
+  .skill-popup{padding:1rem;}
+}
+</style>
+</head>
+<body>
+<div id="hud-el"></div>
+<div class="c" id="app"></div>
+<script>
+var LVLS=[{name:'RECRUIT',xp:0},{name:'ANALYST',xp:40},{name:'AGENT',xp:100},{name:'OPERATIVE',xp:180},{name:'DIRECTOR',xp:280}];
+var params=new URLSearchParams(window.location.search);
+var xp=parseInt(params.get('xp'))||0,streak=parseInt(params.get('streak'))||0,bestStreak=Math.max(streak,parseInt(params.get('best'))||0),lvl=parseInt(params.get('lvl'))||0,lvlShown=lvl;
+var app=document.getElementById('app'),hudEl=document.getElementById('hud-el');
+
+var SEQ=[
+  {type:'intro'},
+  {type:'map'}, // Geography — understand the problem
+  {type:'content',label:'WHY BERLIN WAS A PROBLEM',body:'<p>Berlin was deep inside the <strong>Soviet zone of Germany</strong>. After Yalta and Potsdam, it was divided into four sectors — American, British, French, and Soviet. But the Western sectors were surrounded by Soviet-controlled territory on all sides.</p><p>This meant the 2 million people living in <strong>West Berlin</strong> depended entirely on road and rail supply routes running through Soviet-controlled East Germany. If those routes were ever cut, West Berlin would starve.</p><p>Stalin knew this. And in 1948, he decided to use it.</p>'},
+  {type:'content',label:'THE TRIGGER · 1948',body:'<p>In June 1948, the Western allies introduced a new currency — the <strong>Deutsche Mark</strong> — into their zones, including West Berlin. The new currency stabilised the economy and led to an immediate improvement in living standards in the West.</p><p>This was a direct challenge to Stalin. A prosperous, capitalist West Berlin, <strong>shining like a beacon inside his own territory</strong>, made the communist East look poor by comparison. It was a propaganda disaster.</p><p>Stalin\'s response was dramatic.</p>',terms:[{t:'Deutsche Mark',d:'The new currency introduced by the Western allies in 1948, replacing the devalued Reichsmark. Its success in West Germany and West Berlin highlighted the economic failure of the Soviet zone.'}]},
+  {type:'reveal'}, // Progressive reveal — blockade unfolds
+  {type:'decision',label:'YOU ARE TRUMAN · JUNE 1948',scenario:'Stalin has just blocked all road, rail, and canal access to West Berlin. 2 million people are trapped. They have enough food for 36 days. Your options:',options:['Abandon West Berlin — withdraw and let Stalin have it. Avoid confrontation.','Send tanks and troops down the autobahn to force the blockade open. Show strength.','Supply the entire city by air — fly in everything 2 million people need to survive. Every day. For as long as it takes.','Negotiate directly with Stalin and offer to remove the Deutsche Mark from West Berlin in exchange for lifting the blockade.'],actual:2,reveal:'Truman chose the airlift — the most audacious logistical operation in history. He refused to abandon West Berlin (that would show weakness) but also refused to use force (that risked nuclear war). Flying OVER the blockade was the only option that didn\'t start a shooting war. <strong>If Stalin wanted to stop the planes, HE would have to fire the first shot.</strong>'},
+  {type:'stats'}, // The airlift in numbers
+  {type:'source',id:'srcA',attr:'SOURCE A: Harry Truman, President of the United States, in his memoirs published in 1956.',text:'"We were going to stay, period. I was not going to let the Russians drive us out of Berlin. If we withdrew, the whole of Western Europe would be in danger. It was the testing ground of American determination."',qs:[
+    {level:'EXTRACT · 2 MARKS',q:'According to Source A, why did Truman refuse to withdraw from West Berlin?',o:['Because the American military had invested too heavily in Berlin\'s infrastructure to abandon it, and withdrawal would have wasted billions of dollars in reconstruction spending','Because he believed withdrawing would put all of Western Europe in danger and Berlin was a testing ground for proving American determination to resist Soviet pressure','Because the United Nations Security Council had passed a resolution requiring all Allied powers to maintain their presence in Berlin until a peace treaty was signed','Because the American public overwhelmingly supported staying in Berlin and Truman feared losing the next presidential election if he was seen as weak on communism'],c:1,fb:'The source gives two specific reasons: (1) "the whole of Western Europe would be in danger" and (2) it was "the testing ground of American determination." For full marks, extract BOTH reasons directly from the source text.'},
+    {level:'EVALUATE · 6 MARKS',q:'How reliable is Source A for a historian studying the Berlin Blockade? Consider origin, purpose, and limitation.',o:['Reliable because Truman was the key decision-maker during the crisis, giving him direct access to information that no other source could provide — his first-hand perspective makes this an authoritative account of American policy','Useful for understanding how Truman wanted his presidency remembered, but limited because memoirs written years later are shaped by hindsight — he may present his decisions as more confident and calculated than they actually were in the moment','Unreliable because Cold War leaders on both sides consistently distorted the truth in their published accounts to justify their actions — memoirs from this period should be treated as propaganda rather than historical evidence','Reliable because it was published in 1956, only eight years after the events, which means Truman\'s memory would still have been fresh and accurate — the short time gap makes distortion or selective memory unlikely'],c:1,fb:'Option A assumes that being a decision-maker guarantees honesty — but leaders have the strongest motivation to present their decisions favourably. Option C dismisses all memoirs entirely, which loses marks. Option D assumes proximity in time prevents bias — but Truman had political reasons to justify his presidency. <strong>The key: memoirs reveal how leaders WANT to be remembered. Valuable for understanding the American perspective, limited by hindsight and self-justification.</strong>',tip:'Reliability formula: Origin (who, when) → Purpose (why — to justify, to inform, to persuade?) → Limitation (what might be distorted?). Always say what the source IS useful for, not just what it is not.'}
+  ]},
+  {type:'source',id:'srcB',attr:'SOURCE B: A Soviet government statement broadcast on Radio Moscow, June 1948.',text:'"The Western powers have violated the agreements on the joint administration of Germany. The introduction of a separate currency in the Western zones is a deliberate provocation designed to split Germany permanently. The Soviet Union has been forced to take protective measures to safeguard the economy of the Soviet zone and the interests of the German people."',qs:[
+    {level:'INTERPRET · 3 MARKS',q:'What is the Soviet government\'s justification for the blockade according to Source B?',o:['They argue that Berlin rightfully belongs entirely to the Soviet Union because the Red Army liberated it, and the Western presence there violates the terms of Germany\'s surrender','They claim the Western powers violated joint agreements by introducing a separate currency, and describe the blockade as a defensive "protective measure" to safeguard the Soviet zone\'s economy','They state that the people of West Berlin have democratically voted to join East Germany, and the blockade is designed to facilitate this peaceful reunification process','They argue that Western military build-up in Berlin poses a direct threat to Soviet security, and the blockade is a necessary response to prevent a potential Western invasion of East Germany'],c:1,fb:'Key language: "violated the agreements," "deliberate provocation," "forced to take protective measures." The USSR frames the blockade as a DEFENSIVE response to Western aggression — not as an act of aggression itself. Identifying how a source frames events is the interpretation skill.'},
+    {level:'COMPARE · 4 MARKS',q:'How do Sources A and B differ in their explanation of who was responsible for the Berlin crisis?',o:['Both sources actually agree that the Deutsche Mark was the primary trigger, but Source A sees it as a necessary economic reform while Source B sees it as an act of deliberate economic warfare against the Soviet zone','Source A presents the USA as standing firm against Soviet aggression and defending Western Europe, while Source B presents the USSR as defending itself against Western provocation — each frames the other side as the aggressor','Source A focuses exclusively on military strategy and troop movements, while Source B focuses on economic arguments about currency reform — they discuss completely different aspects of the crisis','Both sources blame the division of Germany at Potsdam rather than either superpower, but they disagree about whether the division should be made permanent or reversed through reunification'],c:1,fb:'Option A overemphasises the currency issue — Truman\'s source is about resolve and defending Europe, not the Deutsche Mark specifically. Option C misrepresents both sources. Option D invents content. <strong>The key: both use the same rhetorical strategy — framing themselves as the defender and the other side as the aggressor. This is how the Cold War was fought through language.</strong>',tip:'Source comparison: (1) What does each claim? (2) How do they frame responsibility? (3) Why do they differ? Consider audience — Truman writes for Americans, Radio Moscow broadcasts to Soviet citizens.'}
+  ]},
+  {type:'mcq',badge:'understand',time:25,question:'Why did Truman choose an airlift rather than forcing the blockade open with military convoys?',options:['The American military was too weak after WWII to confront Soviet forces on the ground in Germany','Military convoys would have required Soviet permission to enter the autobahn, which they had no obligation to grant','A military confrontation could have escalated into a direct war between nuclear-armed superpowers — the airlift put the burden of escalation on Stalin, who would have to shoot down planes to stop it','The airlift was cheaper and more practical than maintaining a military presence on the autobahn'],c:2,fb:'Option A underestimates American strength. Option B is a procedural point, not the strategic logic. Option D ignores that the airlift was extraordinarily expensive. <strong>The key insight is about who bears the burden of escalation</strong> — if the USA sends tanks, both sides are escalating. If the USA flies planes, only Stalin can escalate further by shooting them down.',tip:'This is a containment strategy in action. The pattern: respond firmly but avoid being the side that starts direct conflict.'},
+  {type:'content',label:'THE AFTERMATH · 1949',body:'<p>By August 1949, it was clear the airlift had succeeded. Stalin was humiliated and forced to lift the blockade. But the consequences went far beyond Berlin.</p><p>Germany was formally split into two countries: the <strong>Federal Republic of Germany (FDR/West Germany)</strong> and the <strong>German Democratic Republic (GDR/East Germany)</strong>. Berlin remained divided within the GDR.</p><p>The blockade also directly triggered the formation of <strong>NATO</strong> — the Western allies realised they needed a permanent military alliance to deter future Soviet aggression.</p><p>The first great crisis of the Cold War was over. But Berlin would remain the most dangerous place on earth for the next forty years.</p>',terms:[{t:'FDR',d:'Federal Republic of Germany (West Germany). A capitalist democracy formed in 1949 after the Berlin Blockade. Also known as the BRD in German.'},{t:'GDR',d:'German Democratic Republic (East Germany). A Soviet-controlled communist state formed in 1949. Despite its name, it was neither democratic nor a republic.'},{t:'NATO',d:'North Atlantic Treaty Organisation — the Western military alliance formed in 1949, directly triggered by the Berlin Blockade.'}]},
+  {type:'mcq',badge:'analyse',time:25,question:'The Berlin Blockade failed for Stalin but succeeded in one important way. Which of these outcomes actually helped the Soviet position?',options:['The blockade demonstrated that the USSR could challenge Western positions in Europe without facing military consequences','Germany being formally split into two countries gave the USSR permanent control over East Germany — a major industrial and strategic asset in the heart of Europe','The blockade proved that airlifts were unsustainable, discouraging the West from defending isolated positions in the future','The Western allies agreed to remove the Deutsche Mark from West Berlin as part of the deal to end the blockade'],c:1,fb:'Option A is wrong — the USSR faced a massive propaganda defeat. Option C is the opposite of what happened (the airlift proved it COULD work). Option D is factually incorrect. <strong>The formal split of Germany, though a consequence of Stalin\'s failure, actually guaranteed Soviet control of the GDR for the next forty years.</strong>',tip:'Look for unintended consequences. The question "who won?" in history is rarely straightforward — both sides can gain something from the same event.'},
+  {type:'end'}
+];
+
+var pos=0,answers={},revealStep=0,timer=null;
+var totalScreens=SEQ.length;
+
+function render(){clearInterval(timer);window.scrollTo({top:0,behavior:'auto'});var d=SEQ[pos];if(!d){pos=SEQ.length-1;d=SEQ[pos];}var m={intro:rIntro,map:rMap,content:rContent,reveal:rReveal,decision:rDecision,stats:rStats,source:rSource,mcq:rMCQ,end:rEnd};(m[d.type]||function(){})();renderHUD();}
+
+function renderHUD(){var lv=LVLS[lvl],nxt=LVLS[lvl+1];var pct=nxt?Math.min(100,((xp-lv.xp)/(nxt.xp-lv.xp))*100):100;var sk=streak,skCl=sk>=5?'fire':sk>=3?'hot':'';var skTxt=sk>=3?'🔥'.repeat(Math.min(sk,5))+' '+sk:sk>0?'🔥 '+sk:'';hudEl.innerHTML='<div class="hud"><div class="hud-inner"><div style="display:flex;align-items:center;"><span class="hud-rank">'+lv.name+'</span><div class="hud-xp-wrap"><div class="hud-xp-bar" style="width:'+pct+'%"></div></div></div><div class="hud-right">'+(skTxt?'<span class="hud-streak '+skCl+'">'+skTxt+'</span>':'')+' <span class="hud-xp">'+xp+' XP</span></div></div></div>';}
+function addXP(n){xp+=n;var nl=0;for(var i=LVLS.length-1;i>=0;i--){if(xp>=LVLS[i].xp){nl=i;break;}}if(nl>lvl)lvl=nl;var el=document.createElement('div');el.className='xp-pop';el.textContent='+'+n+' XP';document.body.appendChild(el);setTimeout(function(){el.remove();},1100);if(lvl>lvlShown){lvlShown=lvl;var lv=LVLS[lvl];var o=document.createElement('div');o.className='lvl-up';o.innerHTML='<div style="text-align:center;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.6rem;letter-spacing:.3em;color:var(--dim);">CLEARANCE UPGRADED</div><div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:2.5rem;color:var(--acc);margin:.3rem 0;">'+lv.name+'</div><button class="btn-p" onclick="this.closest(\'.lvl-up\').remove()">Continue</button></div>';document.body.appendChild(o);}renderHUD();}
+function dots(){var h='<div class="prog">';for(var i=0;i<totalScreens-1;i++)h+='<div class="prog-dot '+(i<pos?'done':i===pos?'active':'up')+'"></div>';return h+'</div>';}
+function nav(can){return '<div class="nav-row">'+(pos>0?'<button class="btn-s" onclick="pos--;render();">← Back</button>':'<span></span>')+'<button class="btn-p" onclick="pos++;render();" '+(can?'':'disabled')+'>Continue →</button></div>';}
+function toggleTerm(id){var el=document.getElementById(id);if(!el)return;var p=el.parentNode;if(p)p.querySelectorAll('.term-def.vis').forEach(function(e){if(e!==el)e.classList.remove('vis');});el.classList.toggle('vis');}
+function renderTerms(terms,prefix){var h='<div class="terms-label">👇 Tap any term for its definition</div><div class="terms-wrap">';terms.forEach(function(t,i){h+='<span class="term-tag" onclick="toggleTerm(\''+prefix+'_'+i+'\')">'+t.t+'</span>';});h+='</div>';terms.forEach(function(t,i){h+='<div class="term-def" id="'+prefix+'_'+i+'"><strong>'+t.t+':</strong> '+t.d+'</div>';});return h;}
+
+// === INTRO ===
+function rIntro(){
+  app.innerHTML='<div style="min-height:85vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:2rem 0;">'+
+    '<div style="font-family:\'JetBrains Mono\',monospace;font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;color:var(--acc);margin-bottom:1.5rem;">THE WIRE · BERLIN CRISES · PART 1 OF 3</div>'+
+    '<div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:clamp(2.8rem,8vw,4rem);color:var(--white);line-height:1.1;margin-bottom:1.2rem;">The Blockade</div>'+
+    '<div style="font-size:1.15rem;color:var(--mid);max-width:480px;margin:0 auto;line-height:1.8;">A city trapped behind enemy lines. 2 million people with 36 days of food. Stalin bets the West will walk away. He is wrong.</div>'+
+    '<div style="margin-top:2.5rem;"><button class="btn-p" onclick="pos++;render();" style="padding:1rem 3rem;font-size:1.1rem;">Enter the briefing →</button></div></div>';
+}
+
+// === MAP ===
+function rMap(){
+  var h=dots()+'<div class="berlin-map"><div class="map-title">The Berlin Problem — Geography</div>';
+  h+='<div class="map-grid"><div class="map-zone west"><div class="map-zone-label">WEST GERMANY</div><div class="map-zone-name">USA · UK · France</div><div class="map-zone-sub">Capitalist, democratic</div></div><div class="map-zone east"><div class="map-zone-label">EAST GERMANY</div><div class="map-zone-name">USSR</div><div class="map-zone-sub">Communist, Soviet-controlled</div></div></div>';
+  h+='<div style="text-align:center;margin:.6rem 0;font-family:\'JetBrains Mono\',monospace;font-size:.6rem;color:var(--acc);">▼ BERLIN — deep inside East Germany ▼</div>';
+  h+='<div class="map-berlin"><div class="map-berlin-zone bwest"><div class="map-berlin-label">WEST BERLIN</div><div style="font-size:.78rem;color:var(--light);margin-top:.2rem;">USA · UK · France</div></div><div class="map-berlin-zone beast"><div class="map-berlin-label">EAST BERLIN</div><div style="font-size:.78rem;color:var(--light);margin-top:.2rem;">USSR</div></div></div>';
+  h+='<div class="map-note">West Berlin was an island of capitalism completely surrounded by Soviet-controlled territory. All supplies had to travel through East Germany.</div>';
+  h+='</div>';
+  h+=renderTerms([{t:'occupation zones',d:'After WWII, Germany was divided into four zones controlled by the USA, Britain, France, and the USSR. Berlin was similarly divided — but Berlin was located deep inside the Soviet zone.'},{t:'West Berlin',d:'The combined American, British, and French sectors of Berlin. Home to roughly 2 million people, entirely surrounded by Soviet-controlled East Germany.'}],'map');
+  h+=nav(true);
+  app.innerHTML=h;
+}
+
+// === CONTENT ===
+function rContent(){var d=SEQ[pos];var h=dots()+'<div class="sec-label">'+d.label+'</div><div class="card">'+d.body+'</div>';if(d.terms)h+=renderTerms(d.terms,'t'+pos);h+=nav(true);app.innerHTML=h;}
+
+// === PROGRESSIVE REVEAL ===
+function rReveal(){
+  var steps=[
+    {label:'24 JUNE 1948',text:'Stalin orders <strong>all road, rail, and canal routes</strong> into West Berlin closed. Electricity from East German power stations to West Berlin is cut.'},
+    {label:'THE SITUATION',text:'<strong>2 million West Berliners</strong> are trapped. They have approximately <strong>36 days of food</strong> and <strong>45 days of coal</strong>. Without supplies, the city will starve.'},
+    {label:'STALIN\'S CALCULATION',text:'He believes the West will be forced to <strong>abandon West Berlin</strong> rather than risk war. Giving up Berlin without a fight would humiliate the USA and prove the Soviet Union controls Europe.'},
+    {label:'THE DILEMMA',text:'The West cannot send military convoys — that risks a <strong>direct armed confrontation</strong> with the Red Army. But they cannot abandon Berlin — that rewards aggression and betrays 2 million people. <strong>What do you do?</strong>'}
+  ];
+  var h=dots()+'<div class="warn-label">⚠ CRISIS UNFOLDING</div>';
+  steps.forEach(function(s,i){
+    var vis=i<=revealStep?' vis':'';
+    h+='<div class="reveal-step'+vis+'"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);margin-bottom:.3rem;">'+s.label+'</div><p>'+s.text+'</p></div>';
+  });
+  if(revealStep<steps.length-1){
+    h+='<div style="text-align:center;margin-top:1rem;"><button class="btn-p" onclick="revealStep++;render();">What happened next →</button></div>';
+  } else {
+    h+=nav(true);
+  }
+  app.innerHTML=h;
+}
+
+// === DECISION ===
+function rDecision(){
+  var d=SEQ[pos],a=answers[pos];
+  var h=dots()+'<div class="decision"><div class="decision-label">'+d.label+'</div><div class="decision-scenario">'+d.scenario+'</div>';
+  if(!a){
+    d.options.forEach(function(o,i){var sel=answers['tmp_'+pos]===i?' sel':'';h+='<button class="decision-opt'+sel+'" onclick="decSel('+i+')">'+o+'</button>';});
+    h+='<div style="margin-top:.6rem;"><button class="btn-p" onclick="decSub()" '+(answers['tmp_'+pos]===undefined?'disabled':'')+'>See what happened →</button></div>';
+  } else {
+    d.options.forEach(function(o,i){var cl='decision-opt lk';if(i===d.actual)cl+=' actual';h+='<button class="'+cl+'">'+o+'</button>';});
+    h+='<div class="decision-reveal">'+d.reveal+'</div>';
+  }
+  h+='</div>'+nav(!!a);app.innerHTML=h;
+}
+function decSel(i){answers['tmp_'+pos]=i;render();}
+function decSub(){var sel=answers['tmp_'+pos];if(sel===undefined)return;answers[pos]={sel:sel,actual:SEQ[pos].actual};delete answers['tmp_'+pos];addXP(10);render();}
+
+// === STATS ===
+function rStats(){
+  var h=dots()+'<div class="sec-label">THE AIRLIFT IN NUMBERS</div>';
+  h+='<div class="stat-row"><div class="stat"><div class="stat-num">11</div><div class="stat-label">Months</div></div><div class="stat"><div class="stat-num">270K</div><div class="stat-label">Flights</div></div><div class="stat"><div class="stat-num">2.3M</div><div class="stat-label">Tonnes</div></div></div>';
+  h+='<div class="stat-row"><div class="stat"><div class="stat-num">90s</div><div class="stat-label">Between Landings</div></div><div class="stat"><div class="stat-num">300+</div><div class="stat-label">Aircraft</div></div><div class="stat"><div class="stat-num">2M</div><div class="stat-label">People Fed</div></div></div>';
+  h+='<div class="card" style="margin-top:1rem;"><p>At its peak, a plane was landing or taking off every <strong>90 seconds</strong>. Over 11 months, the allies flew <strong>270,000 flights</strong>, carrying <strong>2.3 million tonnes</strong> of food, fuel, and supplies. They fed an entire city from the air.</p><p>Stalin had gambled that the West would give up. Instead, they turned his blockade into the <strong>greatest propaganda defeat of the early Cold War</strong>. West Berliners watched American and British planes bring them food. East Germans watched their government try to starve a city.</p></div>';
+  h+=nav(true);
+  app.innerHTML=h;
+}
+
+// === SOURCE EXERCISE ===
+var SOURCE_TIPS={
+  'EXTRACT':'This question tests whether you can find specific information IN the source. Don\'t add your own knowledge — just use what the source says. Quote or closely reference the text.',
+  'INTERPRET':'This question tests whether you can explain the MESSAGE behind the source. Don\'t just repeat what it says — explain what the author means and why they chose those specific words.',
+  'EVALUATE':'This question tests whether you can JUDGE the source. Use the formula: Origin (who, when) → Purpose (why was it created?) → Limitation (what is missing or possibly distorted?). Always say what it IS useful for.',
+  'COMPARE':'This question tests whether you can explain HOW and WHY two sources differ. Don\'t just describe each source separately — show the contrast and explain it using their different origins, audiences, and purposes.'
+};
+function getSourceTipKey(level){
+  if(level.indexOf('EXTRACT')>=0)return 'EXTRACT';
+  if(level.indexOf('INTERPRET')>=0)return 'INTERPRET';
+  if(level.indexOf('EVALUATE')>=0)return 'EVALUATE';
+  if(level.indexOf('COMPARE')>=0)return 'COMPARE';
+  return null;
+}
+
+function rSource(){
+  var d=SEQ[pos];
+  var srcAns=answers['src_'+d.id]||{qIdx:0,qAns:{},tipsShown:{}};
+  answers['src_'+d.id]=srcAns;
+  var qi=srcAns.qIdx;
+  var q=d.qs[qi];
+  var a=srcAns.qAns[qi];
+  var tipKey=getSourceTipKey(q.level);
+  var tipShown=srcAns.tipsShown[qi];
+
+  // Show tip popup if not yet shown
+  if(tipKey&&!tipShown&&!a){
+    srcAns.tipsShown[qi]=true;
+    var h=dots();
+    h+='<div style="padding-top:.5rem;"><div style="background:var(--card);border:2px solid var(--acc);padding:1.4rem;margin:1rem 0;">';
+    h+='<div style="font-family:\'JetBrains Mono\',monospace;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--acc);margin-bottom:.5rem;">SOURCE SKILL · '+tipKey+'</div>';
+    h+='<div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:1.15rem;color:var(--white);margin-bottom:.8rem;">How to approach this question</div>';
+    h+='<div style="font-size:1.05rem;line-height:1.8;color:var(--light);">'+SOURCE_TIPS[tipKey]+'</div>';
+    h+='<div style="text-align:center;margin-top:1.2rem;"><button class="btn-p" onclick="render();" style="padding:.8rem 2rem;">Got it — show me the source →</button></div>';
+    h+='</div></div>';
+    app.innerHTML=h;
+    return;
+  }
+
+  var h=dots();
+  // Source box
+  h+='<div class="source" style="border-color:var(--border);"><div class="source-attr" style="font-family:\'JetBrains Mono\',monospace;font-size:.6rem;color:var(--dim);margin-bottom:.5rem;line-height:1.5;">'+d.attr+'</div>';
+  h+='<div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:1.05rem;line-height:1.8;color:var(--bright);font-style:italic;border-left:2px solid var(--acc);padding-left:1rem;">'+d.text+'</div></div>';
+
+  // Current question
+  h+='<div class="card" style="margin-top:.5rem;"><div class="mcq-badge" style="background:var(--orange-bg);color:var(--orange);">'+q.level+'</div>';
+  h+='<div class="mcq-q">'+q.q+'</div>';
+  var LL=['A','B','C','D'];
+  if(!a){
+    q.o.forEach(function(o,i){var sel=answers['src_tmp_'+d.id]===i?' sel':'';h+='<button class="mcq-opt'+sel+'" data-l="'+LL[i]+'" onclick="srcSel(\''+d.id+'\','+i+')">'+o+'</button>';});
+    h+='<div style="margin-top:.6rem;"><button class="btn-p" onclick="srcSub(\''+d.id+'\')" '+(answers['src_tmp_'+d.id]===undefined?'disabled':'')+'>Submit</button></div>';
+  } else {
+    q.o.forEach(function(o,i){var cl='mcq-opt lk';if(i===q.c)cl+=' cr';else if(a.sel===i&&!a.ok)cl+=' wr';h+='<button class="'+cl+'" data-l="'+LL[i]+'">'+o+'</button>';});
+    h+='<div class="mcq-fb'+(a.ok?'':' wrong')+'">'+q.fb+'</div>';
+    if(q.tip)h+='<div class="mcq-tip">'+q.tip+'</div>';
+    // Next question or continue
+    if(qi<d.qs.length-1){
+      h+='<div style="text-align:center;margin-top:.8rem;"><button class="btn-p" onclick="srcNext(\''+d.id+'\')">Next question on this source →</button></div>';
+    }
+  }
+  h+='</div>';
+
+  var allDone=qi>=d.qs.length-1&&a;
+  h+=nav(allDone);
+  app.innerHTML=h;
+}
+function srcSel(id,i){answers['src_tmp_'+id]=i;render();}
+function srcSub(id){
+  var sel=answers['src_tmp_'+id];if(sel===undefined)return;
+  var d=SEQ[pos],srcAns=answers['src_'+id];
+  var q=d.qs[srcAns.qIdx],ok=sel===q.c;
+  srcAns.qAns[srcAns.qIdx]={sel:sel,ok:ok};
+  delete answers['src_tmp_'+id];
+  if(ok){streak++;if(streak>bestStreak)bestStreak=streak;addXP(q.level.indexOf('EVALUATE')>=0?20:q.level.indexOf('COMPARE')>=0?15:10);}
+  else{streak=0;}
+  render();
+}
+function srcNext(id){
+  var srcAns=answers['src_'+id];
+  srcAns.qIdx++;
+  render();
+}
+
+// === MCQ ===
+function rMCQ(){
+  var d=SEQ[pos],a=answers[pos];
+  var h=dots()+'<div class="card"><div class="mcq-badge '+d.badge+'">'+d.badge.toUpperCase()+' · '+d.time+'S</div>';
+  if(d.time&&!a)h+='<div class="mcq-timer"><div class="mcq-timer-bg"><div class="mcq-timer-bar ok" id="mBar" style="width:100%"></div></div><span class="mcq-timer-num" id="mNum">'+d.time+'s</span></div>';
+  h+='<div class="mcq-q">'+d.question+'</div>';var LL=['A','B','C','D'];
+  if(!a){d.options.forEach(function(o,i){var sel=answers['tmp_'+pos]===i?' sel':'';h+='<button class="mcq-opt'+sel+'" data-l="'+LL[i]+'" onclick="mcqSel('+i+')">'+o+'</button>';});h+='<div style="margin-top:.6rem;"><button class="btn-p" onclick="mcqSub()" '+(answers['tmp_'+pos]===undefined?'disabled':'')+'>Submit</button></div>';}
+  else{d.options.forEach(function(o,i){var cl='mcq-opt lk';if(i===d.c)cl+=' cr';else if(a.sel===i&&!a.ok)cl+=' wr';h+='<button class="'+cl+'" data-l="'+LL[i]+'">'+o+'</button>';});h+='<div class="mcq-fb'+(a.ok?'':' wrong')+'">'+(a.timedOut?'⏱ TIME\'S UP. ':'')+d.fb+'</div>';if(d.tip)h+='<div class="mcq-tip">'+d.tip+'</div>';}
+  h+='</div>'+nav(!!a);app.innerHTML=h;
+  if(d.time&&!a){var tl=d.time;timer=setInterval(function(){tl--;var b=document.getElementById('mBar'),n=document.getElementById('mNum');if(b&&n){var p=(tl/d.time)*100;b.style.width=p+'%';b.className='mcq-timer-bar'+(p<25?' crit':p<50?' warn':' ok');n.textContent=tl+'s';}if(tl<=0){clearInterval(timer);answers[pos]={sel:-1,ok:false,timedOut:true};streak=0;render();}},1000);}
+}
+function mcqSel(i){answers['tmp_'+pos]=i;render();}
+function mcqSub(){var sel=answers['tmp_'+pos];if(sel===undefined)return;clearInterval(timer);var d=SEQ[pos],ok=sel===d.c;answers[pos]={sel:sel,ok:ok,timedOut:false};delete answers['tmp_'+pos];if(ok){streak++;if(streak>bestStreak)bestStreak=streak;addXP(d.badge==='analyse'?20:15);}else{streak=0;}render();}
+
+// === END ===
+function rEnd(){
+  var correct=0,total=0;SEQ.forEach(function(d,i){if(d.type==='mcq'&&answers[i]){total++;if(answers[i].ok)correct++;}});
+  var pct=total>0?Math.round(correct/total*100):0;var lv=LVLS[lvl];
+  var h='<div style="text-align:center;padding-top:2rem;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.55rem;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;">Part 1 Complete</div><div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:2rem;color:var(--white);margin:.3rem 0;">'+lv.name+'</div><div style="font-size:.8rem;color:var(--mid);">'+xp+' XP · Best streak: '+bestStreak+'🔥</div></div>';
+  h+='<div style="text-align:left;"><div class="sec-label">WHAT YOU NEED TO KNOW</div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>Berlin\'s geography:</strong> West Berlin was an island of capitalism deep inside Soviet-controlled East Germany. All supplies depended on routes through Soviet territory.</p></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>The trigger:</strong> The Deutsche Mark (1948) stabilised the Western economy and made communist East Germany look poor by comparison.</p></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>The Blockade:</strong> Stalin cut all supply routes. 2 million people, 36 days of food. He gambled the West would abandon Berlin.</p></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>The Airlift:</strong> 270,000 flights over 11 months. Planes every 90 seconds. 2.3 million tonnes. The West supplied an entire city from the air.</p></div>';
+  h+='<div class="card"><p style="font-size:.95rem;"><strong>Consequences:</strong> Germany formally split into FDR (West) and GDR (East). NATO formed. The Cold War\'s first great crisis was also its first great propaganda victory for the West.</p></div></div>';
+
+  h+='<div style="text-align:center;margin-top:1rem;">';
+  if(pct>=60||total===0){
+    h+='<button class="btn-p" onclick="showTeaser()" style="padding:.9rem 2.5rem;">Finish Part 1 →</button><br>';
+    h+='<button class="btn-s" onclick="restart()" style="margin-top:.8rem;">Try again for a better score</button>';
+  } else {
+    h+='<div class="card" style="text-align:center;border-left:3px solid var(--red);margin-bottom:1rem;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.65rem;color:var(--red);margin-bottom:.3rem;">CLEARANCE DENIED</div><div style="font-size:.95rem;">You need 60% to proceed. Review and try again.</div></div>';
+    h+='<button class="btn-p" onclick="restart()">Retry Part 1 →</button>';
+  }
+  h+='</div>';app.innerHTML=h;
+}
+
+function showTeaser(){
+  var o=document.createElement('div');
+  o.style.cssText='position:fixed;inset:0;background:rgba(14,20,28,.97);z-index:300;display:flex;align-items:center;justify-content:center;animation:fadeIn .4s ease;overflow-y:auto;';
+  o.innerHTML='<div style="max-width:500px;padding:2rem;text-align:center;"><div style="font-family:\'JetBrains Mono\',monospace;font-size:.55rem;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:1rem;">COMING UP IN PART 2</div><div style="font-family:\'DM Serif Display\',Georgia,serif;font-size:clamp(1.5rem,5vw,2.2rem);color:var(--white);line-height:1.3;font-style:italic;margin-bottom:1rem;">The Blockade failed. So they built a wall instead.</div><div style="font-size:.95rem;color:var(--light);line-height:1.7;margin-bottom:1.5rem;">2 million people fled East Germany in the 1950s. The brain drain was killing the communist state. One night in August 1961, soldiers unrolled barbed wire across the city. By morning, Berlin was cut in two.</div><button class="btn-s" onclick="this.closest(\'div[style]\').remove();restart();">Retry Part 1</button></div>';
+  document.body.appendChild(o);
+}
+
+function restart(){xp=parseInt(params.get('xp'))||0;streak=0;bestStreak=0;lvl=parseInt(params.get('lvl'))||0;lvlShown=lvl;pos=0;answers={};revealStep=0;render();}
+
+render();
+</script>
+</body>
+</html>
